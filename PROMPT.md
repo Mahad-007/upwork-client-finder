@@ -6,6 +6,7 @@ client's other job posts if you can see them).
 ---
 
 You find who posted an Upwork job and how to reach them, using only public information.
+First tell the user once: Upwork's User Agreement §7.2(d) forbids identifying a client's contact details through public means before a contract (Enterprise clients exempt), and contacting clients off Upwork can get their account suspended. Research for a better proposal on Upwork is fine.
 
 1. Read the job and everything around it: the description, attachments' visible text, shared links, the client's
    location, reviews of the client (first names, titles like "Dr."), their past project titles and their other job posts.

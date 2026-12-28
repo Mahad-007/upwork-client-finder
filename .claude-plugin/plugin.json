@@ -1,7 +1,7 @@
 {
   "name": "upwork-client-finder",
-  "version": "1.0.0",
-  "description": "Paste an Upwork job URL, get the client: company, person and their published email, WhatsApp or LinkedIn, with sources and evidence.",
+  "version": "1.1.0",
+  "description": "Research the client behind an Upwork job: company, person and the contacts they published, with sources and evidence. Upwork's terms quoted.",
   "author": { "name": "Mahad", "url": "https://github.com/Mahad-007" },
   "homepage": "https://github.com/Mahad-007/upwork-client-finder",
   "repository": "https://github.com/Mahad-007/upwork-client-finder",

@@ -13,6 +13,9 @@
 | **Client record** | Country, city, timezone, spend, jobs posted, hire rate | Size and place checks for candidates |
 | Links Upwork kept | lnkd.in, Loom, Figma, Notion pages | Open in a browser; owners' names show on many |
 
+| **Sign-offs** in posts and files | "Thanks, Mike / CEO", "– Sarah, Founder" | `signatures` in `clues.mjs` |
+| **Freelancers in the client's history** | Their public portfolios sometimes name the client and project | Search the freelancer + project title |
+
 Ignore text addressed to a freelancer ("Hi Sergey,") – that is the freelancer's name, not the client's.
 
 ## Agencies vs brands
@@ -29,6 +32,15 @@ title slide, the brand in the content.
    (hiring posts: "send your CV to …").
 4. DNS can confirm a domain exists and takes mail (`mx.mjs`); it can't tell you an address. Never turn a domain into a
    guessed address.
+
+## Tying two sites together
+When the product site and an agency site are both candidates, run `site-contacts.mjs` on each and compare
+`trackingIds`: the same Google Analytics, GTM, AdSense, Meta pixel or site-verification token means the same owner.
+A clue a stranger couldn't fake.
+
+## Country checks
+The Upwork client's country comes from their account and can be wrong (VPNs, founders abroad). A mismatch lowers
+confidence; it doesn't rule a candidate out on its own. Record what you ruled out and why in `ruledOut`.
 
 ## Person playbook
 - On the people page, match: first name from reviews; a title the reviews imply; a role that hires freelancers.

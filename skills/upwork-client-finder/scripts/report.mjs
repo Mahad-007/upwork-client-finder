@@ -52,6 +52,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     ...sorted.map((x) => `- ${x.type}: ${x.value}${x.personal ? ' (personal)' : ''}${x.receivesMail === false ? ' (domain has no MX!)' : ''}\n  source: ${x.source} [published by ${x.publishedBy}${x.seen ? `, seen ${x.seen}` : ''}]`),
     '',
     'How we know:', ...(r.evidence ?? []).map((e, i) => `${i + 1}. ${e.clue} (${e.source})`),
+    ...(r.ruledOut?.length ? ['', 'Ruled out:', ...r.ruledOut.map((x) => `- ${x.candidate}: ${x.why}`)] : []),
     ...(r.triedAndFailed?.length ? ['', 'Tried, nothing found:', ...r.triedAndFailed.map((t) => `- ${t}`)] : []),
     r.notes ? `\nNotes: ${r.notes}` : null,
   ].filter((l) => l !== null);

@@ -2,42 +2,221 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "upwork-client-finder result",
   "type": "object",
-  "required": ["job", "client", "contacts", "best", "confidence", "evidence"],
+  "required": [
+    "job",
+    "client",
+    "contacts",
+    "best",
+    "confidence",
+    "evidence"
+  ],
   "properties": {
     "job": {
-      "type": "object", "required": ["url"],
-      "properties": { "url": { "type": "string" }, "title": { "type": "string" }, "posted": { "type": ["string", "null"] }, "summary": { "type": "string" } }
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "posted": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "enterprise": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "the job shows Upwork's Enterprise badge (exempt from User Agreement 7.2)"
+        }
+      }
     },
     "client": {
       "type": "object",
       "properties": {
-        "company": { "type": ["string", "null"] }, "website": { "type": ["string", "null"] }, "companyLinkedin": { "type": ["string", "null"] },
-        "person": { "type": ["string", "null"] }, "role": { "type": ["string", "null"] }, "personLinkedin": { "type": ["string", "null"] },
-        "country": { "type": ["string", "null"] }, "city": { "type": ["string", "null"] }
+        "company": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "companyLinkedin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "person": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "personLinkedin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "city": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "contacts": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["type", "value", "source", "publishedBy"],
+        "type": "object",
+        "required": [
+          "type",
+          "value",
+          "source",
+          "publishedBy"
+        ],
         "properties": {
-          "type": { "enum": ["email", "whatsapp", "linkedin", "phone", "contact-form", "other"] },
-          "value": { "type": "string" },
-          "source": { "type": "string", "description": "URL of the page where this exact value is published" },
-          "publishedBy": { "enum": ["person", "company", "third-party"] },
-          "personal": { "type": "boolean", "description": "true when it reaches the client person directly, false for role/company inboxes" },
-          "receivesMail": { "type": ["boolean", "null"] },
-          "seen": { "type": ["string", "null"], "description": "date the source was read, YYYY-MM-DD" }
+          "type": {
+            "enum": [
+              "email",
+              "whatsapp",
+              "linkedin",
+              "phone",
+              "contact-form",
+              "other"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "URL of the page where this exact value is published"
+          },
+          "publishedBy": {
+            "enum": [
+              "person",
+              "company",
+              "third-party"
+            ]
+          },
+          "personal": {
+            "type": "boolean",
+            "description": "true when it reaches the client person directly, false for role/company inboxes"
+          },
+          "receivesMail": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "seen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "date the source was read, YYYY-MM-DD"
+          }
         }
       }
     },
-    "best": { "type": ["object", "null"], "properties": { "type": { "type": "string" }, "value": { "type": "string" } } },
-    "confidence": { "enum": ["high", "medium", "low", "none"] },
-    "evidence": {
-      "type": "array", "description": "the chain from the job to the company and person, one clue per item",
-      "items": { "type": "object", "required": ["clue", "source"], "properties": { "clue": { "type": "string" }, "source": { "type": "string" } } }
+    "best": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
     },
-    "triedAndFailed": { "type": "array", "items": { "type": "string" } },
-    "notes": { "type": "string" }
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "description": "the chain from the job to the company and person, one clue per item",
+      "items": {
+        "type": "object",
+        "required": [
+          "clue",
+          "source"
+        ],
+        "properties": {
+          "clue": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "triedAndFailed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "ruledOut": {
+      "type": "array",
+      "description": "candidates considered and rejected, with the reason",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "why"
+        ],
+        "properties": {
+          "candidate": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    }
   }
 }

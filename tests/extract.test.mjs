@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emails, cfDecode, whatsapp, phones, domains, socials, orgCandidates, clientNames, baseDomain } from '../skills/upwork-client-finder/scripts/lib/extract.mjs';
+import { emails, cfDecode, whatsapp, phones, domains, socials, orgCandidates, clientNames, baseDomain, jsonLd, wellKnownContacts, isRoleEmail, trackingIds, jobBoards } from '../skills/upwork-client-finder/scripts/lib/extract.mjs';
 import { parseJobRef, readJob } from '../skills/upwork-client-finder/scripts/lib/job.mjs';
 
 test('parseJobRef reads every Upwork job link shape', () => {
@@ -77,4 +77,45 @@ test('readJob normalises the Upwork connector shape', () => {
   assert.deepEqual(j.history, ['A', 'B']);
   assert.equal(j.otherJobs[0].id, '2');
   assert.equal(readJob('plain pasted page').kind, 'text');
+});
+
+test('jsonLd reads the organisation from schema.org blocks', () => {
+  const html = `<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Fennel Health","email":"mailto:Hello@Fennel.example",
+    "sameAs":["https://www.linkedin.com/company/fennel-health/","https://x.com/fennel"],"address":{"@type":"PostalAddress","addressLocality":"Cairo","addressCountry":"EG"},
+    "contactPoint":{"@type":"ContactPoint","telephone":"+20 2 1234 5678","email":"sales@fennel.example"}}]}</script><script type="application/ld+json">{broken</script>`;
+  const r = jsonLd(html);
+  assert.deepEqual(r.names, ['Fennel Health']);
+  assert.deepEqual(r.emails.sort(), ['hello@fennel.example', 'sales@fennel.example']);
+  assert.deepEqual(r.phones, ['+20 2 1234 5678']);
+  assert.deepEqual(r.places, ['Cairo, EG']);
+  assert.equal(r.sameAs.length, 2);
+});
+
+test('wellKnownContacts reads security.txt Contact lines', () => {
+  assert.deepEqual(wellKnownContacts('Contact: mailto:security@acme.io\nContact: https://acme.io/report\nExpires: 2027-01-01T00:00:00Z'), ['security@acme.io']);
+});
+
+test('baseDomain keeps the customer subdomain on shared hosts', () => {
+  assert.equal(baseDomain('acme.vercel.app'), 'acme.vercel.app');
+  assert.equal(baseDomain('www.shop.acme.myshopify.com'), 'acme.myshopify.com');
+  assert.equal(baseDomain('docs.acme.io'), 'acme.io');
+});
+
+test('orgCandidates catches legal suffixes; role inboxes are tagged', () => {
+  assert.deepEqual(orgCandidates('Invoice from Bright Leaf Media LLC, Dubai.').map((x) => x.name), ['Bright Leaf Media LLC']);
+  assert.ok(isRoleEmail('hello@acme.io') && isRoleEmail('Info@acme.io'));
+  assert.ok(!isRoleEmail('karim@acme.io'));
+});
+
+test('trackingIds and jobBoards', () => {
+  const html = `<script>gtag('config','G-ABC123XYZ');fbq('init','123456789012345')</script><meta name="google-site-verification" content="tok_9"> GTM-K4J5DN
+    <a href="https://jobs.lever.co/acme/123?ref=site">jobs</a> <a href="https://acme.io/careers">c</a>`;
+  assert.deepEqual(trackingIds(html).sort(), ['G-ABC123XYZ', 'GTM-K4J5DN', 'fb-pixel:123456789012345', 'google-site-verification:tok_9'].sort());
+  assert.deepEqual(jobBoards(html), ['https://jobs.lever.co/acme/123']);
+});
+
+test('signatures finds the poster\'s sign-off', async () => {
+  const { signatures } = await import('../skills/upwork-client-finder/scripts/lib/extract.mjs');
+  const s = signatures('Please apply.\n\nThanks,\nMike Dunn\nCEO\n\n- Sarah, Founder\n\nBest regards, Ahmed');
+  assert.deepEqual(s.sort((a, b) => a.name.localeCompare(b.name)), [{ name: 'Ahmed', role: null }, { name: 'Mike Dunn', role: 'CEO' }, { name: 'Sarah', role: 'Founder' }]);
 });

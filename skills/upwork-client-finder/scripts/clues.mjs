@@ -5,7 +5,7 @@
 // or any object with a description), or plain text (a pasted job page). Output: JSON on stdout.
 // Pass the main job first; add the client's OTHER jobs too: they often name the company when the main one doesn't.
 import fs from 'node:fs';
-import { emails, whatsapp, urls, domains, socials, orgCandidates, clientNames } from './lib/extract.mjs';
+import { emails, whatsapp, urls, domains, socials, orgCandidates, clientNames, signatures } from './lib/extract.mjs';
 import { readJob } from './lib/job.mjs';
 
 const files = process.argv.slice(2);
@@ -22,6 +22,8 @@ const clues = {
   orgCandidates: orgCandidates(allText),
   // Who the freelancers say they worked with ("Dr. Ahmed"): first names, sometimes a title.
   clientNames: clientNames(reviewText),
+  // Sign-offs in the posts ("Thanks, Mike", "- Sarah, CEO"): the poster's own name.
+  signatures: signatures(allText),
   // Contacts written straight into a post (rare: Upwork strips most).
   emails: emails(allText),
   whatsapp: whatsapp(allText),

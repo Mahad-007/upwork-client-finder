@@ -13,8 +13,14 @@ export const NOT_CLIENT_DOMAINS = new Set([
 // Mail addresses that are platform or placeholder noise, not a person or company inbox.
 const NOISE_EMAIL = /(@(example|domain|email|test|sentry|wixpress|sentry-next)\.|^(no-?reply|donotreply|user|name|your(name|email)?|email|test|abuse|postmaster)@|\.(png|jpe?g|gif|webp|svg)$)/i;
 
+// Hosting platforms where each customer gets a subdomain: "acme.vercel.app" is the client's own site, not Vercel's.
+export const SHARED_HOSTS = ['github.io', 'vercel.app', 'netlify.app', 'pages.dev', 'webflow.io', 'herokuapp.com', 'onrender.com', 'myshopify.com',
+  'substack.com', 'wixsite.com', 'framer.website', 'framer.ai', 'carrd.co', 'bubbleapps.io', 'glide.page', 'lovable.app', 'replit.app', 'web.app', 'firebaseapp.com',
+  'azurewebsites.net', 'squarespace.com', 'wordpress.com', 'blogspot.com', 'notion.site', 'super.site', 'softr.app', 'bolt.host', 'fly.dev', 'up.railway.app'];
 export const baseDomain = (host) => {
   const h = String(host).toLowerCase().replace(/^www\./, '');
+  const shared = SHARED_HOSTS.find((d) => h.endsWith('.' + d));
+  if (shared) return h.split('.').slice(-(shared.split('.').length + 1)).join('.');
   const parts = h.split('.');
   // Keep three labels for country second-level domains (co.uk, com.eg, com.au, ...).
   if (parts.length > 2 && /^(co|com|org|net|ac|gov|edu)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2) return parts.slice(-3).join('.');
@@ -99,6 +105,7 @@ const ORG_PATTERNS = [
   /\b(?:I|[Ww]e)\s+run\s+([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3})/g,
   /\bhere at\s+([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3})/g,
   /\b(?:at|for|join)\s+([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,2}),?\s+(?:we|our)\b/g,
+  /\b([A-Z][\w&'-]*(?:\s+[A-Z][\w&'-]*){0,3}\s+(?:Ltd|Limited|LLC|L\.L\.C\.|Inc|GmbH|AG|Pty Ltd|Pvt Ltd|Private Limited|SARL|S\.A\.R\.L\.|S\.A\.|SAS|BV|B\.V\.|FZ-?LLC|FZE|FZCO|LLP|PLC|S\.?r\.?l\.?|Co\.,? Ltd))\b/g,
   /(?:^|[.!?,:]\s+)([A-Z][\w&.'-]+(?:\s+[A-Z][\w&.'-]+){0,2})\s+is\s+an?\s+(?:[\w-]+\s+){0,4}(?:company|startup|agency|platform|app|tool|brand|studio|firm|business|marketplace|saas|service)\b/g,
 ];
 const ORG_STOP = new Set(['We', 'I', 'The', 'This', 'Our', 'A', 'An', 'Looking', 'Hello', 'Hi', 'Please', 'It', 'You', 'They', 'Upwork', 'AI', 'Note', 'If']);
@@ -132,4 +139,66 @@ export function clientNames(reviews) {
     for (const m of t.matchAll(/(?:^|[.!]\s+)([A-Z][a-z]+)\s+(?:is|was|has been)\s+(?:a|an|very|super|really|great|amazing|so)\b/g)) add(m[1]);
   }
   return [...counts.values()].sort((a, b) => b.hits - a.hits);
+}
+
+// schema.org JSON-LD blocks: the organisation's own email, phones, social profiles (sameAs) and address.
+export function jsonLd(html) {
+  const out = { names: new Set(), emails: new Set(), phones: new Set(), sameAs: new Set(), places: new Set() };
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!v || typeof v !== 'object') return;
+    const type = [].concat(v['@type'] ?? []).join(' ');
+    if (/Organization|Corporation|LocalBusiness|Person|Store|Agency|Service|ProfessionalService/i.test(type) && typeof v.name === 'string') out.names.add(v.name.trim());
+    if (typeof v.email === 'string') out.emails.add(v.email.replace(/^mailto:/i, '').trim().toLowerCase());
+    if (typeof v.telephone === 'string') out.phones.add(v.telephone.trim());
+    for (const s of [].concat(v.sameAs ?? [])) if (typeof s === 'string') out.sameAs.add(s.trim());
+    const a = v.address;
+    if (a && typeof a === 'object') out.places.add([a.addressLocality, a.addressRegion, a.addressCountry?.name ?? a.addressCountry].filter((x) => typeof x === 'string' && x).join(', '));
+    else if (typeof a === 'string') out.places.add(a);
+    for (const k of Object.keys(v)) if (k !== 'address' && typeof v[k] === 'object') walk(v[k]);
+  };
+  for (const m of String(html ?? '').matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { walk(JSON.parse(m[1].trim())); } catch {}
+  }
+  const list = (s) => [...s].filter(Boolean);
+  return { names: list(out.names), emails: list(out.emails).filter((e) => /@/.test(e)), phones: list(out.phones), sameAs: list(out.sameAs), places: list(out.places) };
+}
+
+// security.txt (RFC 9116) and humans.txt: "Contact: mailto:..." lines and plain addresses.
+export function wellKnownContacts(text) {
+  const out = new Set();
+  for (const m of String(text ?? '').matchAll(/^\s*Contact:\s*(?:mailto:)?([^\s]+@[^\s]+)\s*$/gim)) out.add(m[1].toLowerCase());
+  for (const e of emails(text)) out.add(e);
+  return [...out];
+}
+
+// Role inboxes reach a team, not the person who posted the job.
+export const isRoleEmail = (e) => /^(info|hello|hi|contact|support|help|sales|admin|office|team|mail|enquiries|inquiries|marketing|hr|careers|jobs|press|media|billing|accounts|service|customercare|care|general|business|partners?|security|privacy|legal|webmaster)@/i.test(String(e));
+
+// Analytics and verification IDs: two sites carrying the same ID are run by the same people.
+export function trackingIds(html) {
+  const s = String(html ?? '');
+  const out = new Set();
+  for (const m of s.matchAll(/\b(G-[A-Z0-9]{6,12}|UA-\d{4,10}-\d{1,4}|GTM-[A-Z0-9]{4,9}|AW-\d{6,12}|ca-pub-\d{10,20}|pub-\d{10,20})\b/g)) out.add(m[1].replace(/^ca-/, ''));
+  for (const m of s.matchAll(/name=["'](google-site-verification|facebook-domain-verification|msvalidate\.01)["']\s+content=["']([^"']+)["']/gi)) out.add(`${m[1]}:${m[2]}`);
+  for (const m of s.matchAll(/fbq\(['"]init['"],\s*['"](\d{10,20})['"]/g)) out.add(`fb-pixel:${m[1]}`);
+  return [...out];
+}
+
+// Hosted job boards linked from a site: their postings often name the hiring manager or give an email.
+export function jobBoards(html) {
+  const out = new Set();
+  for (const u of urls(html)) if (/(boards\.greenhouse\.io|jobs\.lever\.co|jobs\.ashbyhq\.com|apply\.workable\.com|[\w-]+\.workable\.com|[\w-]+\.bamboohr\.com\/careers|[\w-]+\.recruitee\.com|[\w-]+\.teamtailor\.com|wellfound\.com\/company|[\w-]+\.breezy\.hr|jobs\.smartrecruiters\.com|wuzzuf\.net\/jobs\/careers|bayt\.com\/en\/company)/i.test(u)) out.add(u.split(/[?#]/)[0]);
+  return [...out];
+}
+
+// Sign-offs inside a job post or attachment: "Thanks, Mike", "- Sarah (CEO)", "Best regards,\nAhmed Hassan\nFounder".
+export function signatures(text) {
+  const out = new Map();
+  const s = String(text ?? '');
+  const ROLE = '(?:CEO|CTO|COO|CMO|Founder|Co-?founder|Owner|Director|Managing (?:Director|Partner)|Head of [A-Z][a-z]+|Marketing (?:Manager|Lead|Director)|Product (?:Manager|Lead)|President|Partner)';
+  const add = (name, role) => { const n = name.trim(); if (!/^[A-Z][a-z]+(?: [A-Z][a-z]+){0,2}$/.test(n) || /^(Thanks|Thank|Best|Regards|Cheers|Hello|Hi|Looking|Team|Upwork)$/.test(n)) return; const c = out.get(n) ?? { name: n, role: null }; if (role) c.role = role; out.set(n, c); };
+  for (const m of s.matchAll(/(?:^|\n)\s*(?:best regards|kind regards|warm regards|thank you|thanks|regards|best|cheers|sincerely)[,!.]?\s*\n?\s*[-–—]?\s*([A-Z][a-z]+(?: [A-Z][a-z]+){0,2})(?:[ \t]*[,(\-–—]?\s*(CEO|CTO|COO|CMO|Founder|Co-?founder|Owner|Director|Managing (?:Director|Partner)|Head of [A-Z][a-z]+|Marketing (?:Manager|Lead|Director)|President|Partner)\b)?/gi)) add(m[1], m[2]);
+  for (const m of s.matchAll(new RegExp(`(?:^|\\n)\\s*[-–—]\\s*([A-Z][a-z]+(?: [A-Z][a-z]+){0,2})\\s*[,(]\\s*(${ROLE})`, 'g'))) add(m[1], m[2]);
+  return [...out.values()];
 }

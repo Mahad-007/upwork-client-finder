@@ -1,18 +1,75 @@
 {
-  "job": { "url": "https://www.upwork.com/jobs/~020000000000000000001", "title": "AI Video Generator Needed (Immediate)", "posted": "2026-12-27", "summary": "Animate an approved storyboard for a pharma brand, first draft in 48 h" },
-  "client": { "company": "Fennel Health", "website": "https://fennel.example", "companyLinkedin": "https://www.linkedin.com/company/fennel-health-example", "person": "Karim S.", "role": "Managing Partner", "personLinkedin": "https://www.linkedin.com/in/karim-s-example", "country": "Egypt", "city": "Cairo" },
+  "job": {
+    "url": "https://www.upwork.com/jobs/~020000000000000000001",
+    "title": "AI Video Generator Needed (Immediate)",
+    "posted": "2026-12-27",
+    "summary": "Animate an approved storyboard for a pharma brand, first draft in 48 h"
+  },
+  "client": {
+    "company": "Fennel Health",
+    "website": "https://fennel.example",
+    "companyLinkedin": "https://www.linkedin.com/company/fennel-health-example",
+    "person": "Karim S.",
+    "role": "Managing Partner",
+    "personLinkedin": "https://www.linkedin.com/in/karim-s-example",
+    "country": "Egypt",
+    "city": "Cairo"
+  },
   "contacts": [
-    { "type": "email", "value": "karim.s@fennel.example", "source": "https://www.linkedin.com/in/karim-s-example", "publishedBy": "person", "personal": true, "receivesMail": true, "seen": "2026-12-28" },
-    { "type": "linkedin", "value": "https://www.linkedin.com/in/karim-s-example", "source": "https://www.linkedin.com/company/fennel-health-example/people/", "publishedBy": "company", "personal": true, "seen": "2026-12-28" }
+    {
+      "type": "email",
+      "value": "karim.s@fennel.example",
+      "source": "https://www.linkedin.com/in/karim-s-example",
+      "publishedBy": "person",
+      "personal": true,
+      "receivesMail": true,
+      "seen": "2026-12-28"
+    },
+    {
+      "type": "linkedin",
+      "value": "https://www.linkedin.com/in/karim-s-example",
+      "source": "https://www.linkedin.com/company/fennel-health-example/people/",
+      "publishedBy": "company",
+      "personal": true,
+      "seen": "2026-12-28"
+    }
   ],
-  "best": { "type": "email", "value": "karim.s@fennel.example" },
+  "best": {
+    "type": "email",
+    "value": "karim.s@fennel.example"
+  },
   "confidence": "high",
   "evidence": [
-    { "clue": "The client's other open job says \"We are Fennel, a healthcare marketing and communications agency\"", "source": "https://www.upwork.com/jobs/~020000000000000000002" },
-    { "clue": "Upwork client is in Cairo; Fennel Health's LinkedIn page is a 2-10 person healthcare company in Cairo", "source": "https://www.linkedin.com/company/fennel-health-example/about/" },
-    { "clue": "Reviews call the client \"Dr. Karim\"; Fennel's Managing Partner is Karim S., pharmacy degree", "source": "https://www.linkedin.com/in/karim-s-example" },
-    { "clue": "He published the address in his own hiring post (\"send your CV to ...\")", "source": "https://www.linkedin.com/in/karim-s-example" }
+    {
+      "clue": "The client's other open job says \"We are Fennel, a healthcare marketing and communications agency\"",
+      "source": "https://www.upwork.com/jobs/~020000000000000000002"
+    },
+    {
+      "clue": "Upwork client is in Cairo; Fennel Health's LinkedIn page is a 2-10 person healthcare company in Cairo",
+      "source": "https://www.linkedin.com/company/fennel-health-example/about/"
+    },
+    {
+      "clue": "Reviews call the client \"Dr. Karim\"; Fennel's Managing Partner is Karim S., pharmacy degree",
+      "source": "https://www.linkedin.com/in/karim-s-example"
+    },
+    {
+      "clue": "He published the address in his own hiring post (\"send your CV to ...\")",
+      "source": "https://www.linkedin.com/in/karim-s-example"
+    }
   ],
-  "triedAndFailed": ["fennel.example: no email on home, contact or about pages", "Storyboard deck: internal team name only, no company"],
-  "notes": "Made-up example."
+  "triedAndFailed": [
+    "fennel.example: no email on home, contact or about pages",
+    "Storyboard deck: internal team name only, no company"
+  ],
+  "notes": "Made-up example.",
+  "ruledOut": [
+    {
+      "candidate": "Northwind Digital",
+      "why": "the name on the storyboard's title slide is an internal team name; no company by that name"
+    },
+    {
+      "candidate": "The drug brand's maker",
+      "why": "the brand in the deck is the agency's client, not the poster"
+    }
+  ]
 }

@@ -59,15 +59,23 @@ test('site-contacts.mjs crawls contact pages and reports sources', async () => {
   const pages = {
     '/': '<a href="/contact">Contact</a> <a href="/team">Team</a> <a href="https://www.linkedin.com/company/acme/">in</a>',
     '/contact': 'Mail <a href="mailto:hello@localhost.test">hello</a> or <a href="https://wa.me/201001234567">WhatsApp</a>',
-    '/team': 'Founder: <a href="https://www.linkedin.com/in/jane-doe/">Jane</a> jane@gmail.com',
+    '/team': 'Founder: <a href="https://www.linkedin.com/in/jane-doe/">Jane</a> jane@gmail.com <a href="/files/profile.pdf">Company profile</a>',
+    '/sitemap.xml': '<urlset><url><loc>http://127.0.0.1:PORT/careers</loc></url></urlset>',
+    '/careers': 'Send your CV to <a href="mailto:jobs@localhost.test">jobs</a>',
+    '/.well-known/security.txt': 'Contact: mailto:security@localhost.test',
   };
-  const srv = http.createServer((q, s) => { const b = pages[q.url]; s.writeHead(b ? 200 : 404, { 'content-type': 'text/html' }); s.end(b ?? 'no'); });
+  let port;
+  const srv = http.createServer((q, s) => { const b = pages[q.url]?.replace('PORT', port); s.writeHead(b ? 200 : 404, { 'content-type': 'text/html' }); s.end(b ?? 'no'); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  port = srv.address().port;
   try {
-    const { stdout } = await run('node', [script('site-contacts.mjs'), `http://127.0.0.1:${srv.address().port}/`, '--max', '6']);
+    const { stdout } = await run('node', [script('site-contacts.mjs'), `http://127.0.0.1:${port}/`, '--max', '8']);
     const r = JSON.parse(stdout);
     const em = r.emails.map((e) => e.value);
     assert.ok(em.includes('hello@localhost.test') && em.includes('jane@gmail.com'));
+    assert.ok(em.includes('jobs@localhost.test'), 'careers page found through the sitemap');
+    assert.ok(em.includes('security@localhost.test'), 'security.txt');
+    assert.match(r.pdfs[0].value, /profile\.pdf$/);
     assert.match(r.emails.find((e) => e.value === 'hello@localhost.test').source, /\/contact$/);
     assert.deepEqual(r.whatsapp.map((w) => w.value), ['+201001234567']);
     assert.deepEqual(r.linkedinPeople.map((x) => x.value), ['https://www.linkedin.com/in/jane-doe']);
