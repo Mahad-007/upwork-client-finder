@@ -1,0 +1,15 @@
+name: Bug
+description: A script failed or returned something wrong
+labels: [bug]
+body:
+  - type: input
+    id: script
+    attributes: { label: Script and command, placeholder: "node scripts/site-contacts.mjs example.com" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Error output or the wrong result. Remove anyone's personal contact details before posting." }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Agent and Node version, placeholder: "Claude Code, Node 22" }

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "upwork-client-finder",
+  "description": "Find who posted an Upwork job and how to reach them.",
+  "owner": { "name": "Mahad", "url": "https://github.com/Mahad-007" },
+  "plugins": [
+    {
+      "name": "upwork-client-finder",
+      "description": "Upwork job URL in, client contact details out: email, WhatsApp, LinkedIn, each with its source.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+- [ ] `npm test` passes
+- [ ] No real client names, emails or job links in code, tests or docs (use made-up examples)
+- [ ] New contact sources are published by the person or company (no guessing, no SMTP probing, no leaked data)

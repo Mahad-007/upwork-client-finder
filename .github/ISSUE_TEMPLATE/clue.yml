@@ -1,0 +1,8 @@
+name: New clue source
+description: A place where Upwork clients reveal who they are that the method doesn't cover yet
+labels: [method]
+body:
+  - type: textarea
+    id: clue
+    attributes: { label: The clue, description: "Where it appears and how it leads to the company or person. Use a made-up example, never a real client's details." }
+    validations: { required: true }
