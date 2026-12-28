@@ -80,6 +80,10 @@ class Tab {
   async close() { try { this.ws.close(); await fetch(`${CDP}/json/close/${this.t.id}`); } catch {} }
 }
 
+if (!['search-companies', 'company', 'search-people', 'profile'].includes(cmd) || !arg) {
+  console.error('commands: search-companies <name> | company <slug-or-url> | search-people <query> | profile <url>');
+  process.exit(2);
+}
 const slug = (s) => String(s).match(/linkedin\.com\/company\/([^/?#]+)/)?.[1] ?? String(s).replace(/^\/+|\/+$/g, '');
 const tab = await Tab.open();
 let result;
